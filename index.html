@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Productos</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <h1>Catálogo de Productos</h1>
+            <button class="admin-btn" onclick="window.location.href='login.html'">Admin</button>
+        </div>
+    </header>
+
+    <main>
+        <div class="products-container" id="productsContainer">
+            <!-- Los productos se cargarán aquí dinámicamente -->
+        </div>
+    </main>
+
+    <!-- Modal para ver detalles del producto -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="modalProductContent"></div>
+        </div>
+    </div>
+
+    <!-- Modal para ver imagen ampliada -->
+    <div id="imageModal" class="modal">
+        <div class="modal-content image-modal">
+            <span class="close" onclick="closeImageModal()">&times;</span>
+            <div class="image-carousel-fullscreen" id="fullscreenCarousel"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="public.js"></script>
+</body>
+</html>
+

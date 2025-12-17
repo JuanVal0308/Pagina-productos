@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <h1>Panel de Administración</h1>
+            <div class="header-actions">
+                <button class="btn-secondary" onclick="window.location.href='index.html'">Ver Catálogo</button>
+                <button class="btn-danger" onclick="logout()">Cerrar Sesión</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="admin-main">
+        <div class="admin-nav">
+            <button class="nav-btn active" onclick="showSection('add')">Agregar Productos</button>
+            <button class="nav-btn" onclick="showSection('inventory')">Inventario</button>
+            <button class="nav-btn" onclick="showSection('sales')">Ventas</button>
+        </div>
+
+        <!-- Sección Agregar Productos -->
+        <section id="addSection" class="admin-section active">
+            <h2>Agregar Nuevo Producto</h2>
+            <form id="addProductForm" class="product-form">
+                <div class="form-group">
+                    <label for="productName">Nombre del Producto:</label>
+                    <input type="text" id="productName" required>
+                </div>
+                <div class="form-group">
+                    <label for="productDescription">Descripción:</label>
+                    <textarea id="productDescription" rows="4" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="productPrice">Precio:</label>
+                    <input type="number" id="productPrice" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="productQuantity">Cantidad:</label>
+                    <input type="number" id="productQuantity" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Imágenes del Producto:</label>
+                    <div class="image-input-container">
+                        <input type="url" id="imageUrl" placeholder="URL de la imagen">
+                        <button type="button" class="btn-secondary" onclick="addImageUrl()">Agregar URL</button>
+                    </div>
+                    <div class="image-input-container">
+                        <input type="file" id="imageFile" accept="image/*" multiple>
+                        <button type="button" class="btn-secondary" onclick="addImageFile()">Agregar Archivo</button>
+                    </div>
+                    <div id="imagePreview" class="image-preview"></div>
+                </div>
+                <div id="formError" class="error-message"></div>
+                <div id="formSuccess" class="success-message"></div>
+                <button type="submit" class="btn-primary" id="submitBtn">Agregar Producto</button>
+            </form>
+        </section>
+
+        <!-- Sección Inventario -->
+        <section id="inventorySection" class="admin-section">
+            <h2>Inventario de Productos</h2>
+            <div class="pagination-controls">
+                <button class="btn-secondary" id="prevPage" onclick="changePage(-1)">Anterior</button>
+                <span id="pageInfo">Página 1</span>
+                <button class="btn-secondary" id="nextPage" onclick="changePage(1)">Siguiente</button>
+            </div>
+            <div class="table-container">
+                <table id="inventoryTable" class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th>Imágenes</th>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Precio</th>
+                            <th>Cantidad</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody">
+                        <!-- Los productos se cargarán aquí -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Sección Ventas -->
+        <section id="salesSection" class="admin-section">
+            <h2>Registrar Venta</h2>
+            <form id="salesForm" class="product-form">
+                <div class="form-group">
+                    <label for="saleProduct">Producto:</label>
+                    <select id="saleProduct" required onchange="loadProductPrice()">
+                        <option value="">Seleccionar producto</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="salePrice">Precio de Venta:</label>
+                    <input type="number" id="salePrice" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="saleQuantity">Cantidad:</label>
+                    <input type="number" id="saleQuantity" min="1" required>
+                </div>
+                <div id="saleError" class="error-message"></div>
+                <div id="saleSuccess" class="success-message"></div>
+                <button type="submit" class="btn-primary" id="saleBtn">Registrar Venta</button>
+            </form>
+            <div class="sales-history">
+                <h3>Historial de Ventas</h3>
+                <div class="table-container">
+                    <table id="salesTable" class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                                <th>Precio Unitario</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesTableBody">
+                            <!-- Las ventas se cargarán aquí -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal para editar producto -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEditModal()">&times;</span>
+            <h2>Editar Producto</h2>
+            <form id="editProductForm">
+                <input type="hidden" id="editProductId">
+                <div class="form-group">
+                    <label for="editProductName">Nombre:</label>
+                    <input type="text" id="editProductName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editProductDescription">Descripción:</label>
+                    <textarea id="editProductDescription" rows="4" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="editProductPrice">Precio:</label>
+                    <input type="number" id="editProductPrice" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="editProductQuantity">Cantidad:</label>
+                    <input type="number" id="editProductQuantity" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Imágenes:</label>
+                    <div id="editImagePreview" class="image-preview"></div>
+                    <input type="url" id="editImageUrl" placeholder="Nueva URL de imagen">
+                    <button type="button" class="btn-secondary" onclick="addEditImageUrl()">Agregar URL</button>
+                </div>
+                <div id="editError" class="error-message"></div>
+                <button type="submit" class="btn-primary">Guardar Cambios</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para ver imagen ampliada en inventario -->
+    <div id="inventoryImageModal" class="modal">
+        <div class="modal-content image-modal">
+            <span class="close" onclick="closeInventoryImageModal()">&times;</span>
+            <div class="image-carousel-fullscreen" id="inventoryFullscreenCarousel"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>
+
